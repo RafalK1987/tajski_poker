@@ -48,15 +48,15 @@ function dealHands(count, random) {
 }
 
 export class Game {
- constructor(count,random=Math.random,options={}){const totalRounds=options.totalRounds??10;if(!Number.isInteger(totalRounds)||totalRounds<1||totalRounds>50)throw Error('Wybierz od 1 do 50 rozdań.');if(options.botMode!==undefined&&!['classic','adaptive','expert'].includes(options.botMode))throw Error('Wybierz poprawny tryb botów.');this.totalRounds=totalRounds;this.botMode=options.botMode??'classic';this.observations=[];if(![3,4].includes(count))throw Error('Wybierz 3 lub 4 graczy.');this.random=random;this.players=Array.from({length:count},(_,i)=>({name:i?'Bot '+i:'Ty',hand:[],score:0,wins:0,lastPenalty:0}));this.round=0;this.nextRound();}
+ constructor(count,random=Math.random,options={}){const totalRounds=options.totalRounds??10;if(!Number.isInteger(totalRounds)||totalRounds<1||totalRounds>50)throw Error('Wybierz od 1 do 50 rozdań.');if(options.botMode!==undefined&&!['classic','adaptive'].includes(options.botMode))throw Error('Wybierz poprawny tryb botów.');this.totalRounds=totalRounds;this.botMode=options.botMode??'classic';this.observations=[];if(![3,4].includes(count))throw Error('Wybierz 3 lub 4 graczy.');this.random=random;this.players=Array.from({length:count},(_,i)=>({name:i?'Bot '+i:'Ty',hand:[],score:0,wins:0,lastPenalty:0}));this.round=0;this.nextRound();}
  nextRound(){if(this.round>=(this.totalRounds??10))throw Error('Mecz zakończony.');const deal=dealHands(this.players.length,this.random);
   this.round++;this.capture=null;this.over=false;this.winner=-1;this.passes=0;
   this.players.forEach((player,seat)=>{player.hand=deal.hands[seat].sort((a,b)=>a-b);});
-  this.hidden=deal.hidden;const lowest=Math.min(...this.players.flatMap(p=>p.hand));this.leader=this.players.findIndex(p=>p.hand.includes(lowest));this.players[this.leader].hand=this.players[this.leader].hand.filter(c=>c!==lowest);this.current=evaluate([lowest]);if(this.botMode==="expert")this.history=[{seat:this.leader,cards:[lowest]}];this.turn=(this.leader+1)%this.players.length;this.message=`${this.players[this.leader].name} rozpoczyna kartą ${label(lowest)}.`;}
+  this.hidden=deal.hidden;const lowest=Math.min(...this.players.flatMap(p=>p.hand));this.leader=this.players.findIndex(p=>p.hand.includes(lowest));this.players[this.leader].hand=this.players[this.leader].hand.filter(c=>c!==lowest);this.current=evaluate([lowest]);this.turn=(this.leader+1)%this.players.length;this.message=`${this.players[this.leader].name} rozpoczyna kartą ${label(lowest)}.`;}
  observe(index,n,passed){this.observations??=[];this.observations[index]??={};const stat=this.observations[index][n]??={plays:0,passes:0};stat[passed?'passes':'plays']++;}
- botChoice(index){if(this.botMode==="expert")return expertChoices(this,index)[0]??null;return this.botMode==='adaptive'?chooseAdaptive({hand:this.players[index].hand,current:this.current,seat:index,counts:this.players.map(p=>p.hand.length),observations:this.observations||[]}):choose(this.players[index].hand,this.current);}
- play(index,cards){if(this.over||index!==this.turn)throw Error('Poczekaj na swoją turę.');if(!Array.isArray(cards)||!cards.length)throw Error('Zaznacz karty do zagrania.');if(cards.some(c=>!this.players[index].hand.includes(c)))throw Error('Nie masz tych kart.');const combo=evaluate(cards);if(!combo)throw Error('Wybierz jedną kartę, parę, trójkę lub układ pięciu kart.');if(this.current&&!beats(combo,this.current))throw Error('Zagraj silniejszy układ o tej samej liczbie kart.');if(this.history)this.history.push({seat:index,cards:[...cards]});if(this.current)this.observe(index,this.current.n,false);this.players[index].hand=this.players[index].hand.filter(c=>!cards.includes(c));this.current=combo;this.leader=index;this.passes=0;this.message=`${this.players[index].name}: ${combo.name.toLowerCase()} — ${cards.map(label).join(' ')}.`;if(!this.players[index].hand.length){this.over=true;this.winner=index;this.players[index].wins=(this.players[index].wins??0)+1;this.players.forEach(p=>{p.lastPenalty=p.hand.length;p.score+=p.hand.length;});}else this.turn=(index+1)%this.players.length;}
- pass(index){if(this.over||index!==this.turn)throw Error('Poczekaj na swoją turę.');if(!this.current)throw Error('Przejmujesz stół — zagraj dowolny poprawny układ.');if(this.history)this.history.push({seat:index,cards:[]});this.observe(index,this.current.n,true);this.passes++;this.message=`${this.players[index].name} pasuje.`;if(this.passes>=this.players.length-1){this.capture={sequence:(this.capture?.sequence??0)+1,seat:this.leader,cards:[...this.current.cards]};this.current=null;this.passes=0;this.turn=this.leader;this.message=`${this.players[this.turn].name} przejmuje stół.`;}else this.turn=(index+1)%this.players.length;}
+ botChoice(index){return this.botMode==='adaptive'?chooseAdaptive({hand:this.players[index].hand,current:this.current,seat:index,counts:this.players.map(p=>p.hand.length),observations:this.observations||[]}):choose(this.players[index].hand,this.current);}
+ play(index,cards){if(this.over||index!==this.turn)throw Error('Poczekaj na swoją turę.');if(!Array.isArray(cards)||!cards.length)throw Error('Zaznacz karty do zagrania.');if(cards.some(c=>!this.players[index].hand.includes(c)))throw Error('Nie masz tych kart.');const combo=evaluate(cards);if(!combo)throw Error('Wybierz jedną kartę, parę, trójkę lub układ pięciu kart.');if(this.current&&!beats(combo,this.current))throw Error('Zagraj silniejszy układ o tej samej liczbie kart.');if(this.current)this.observe(index,this.current.n,false);this.players[index].hand=this.players[index].hand.filter(c=>!cards.includes(c));this.current=combo;this.leader=index;this.passes=0;this.message=`${this.players[index].name}: ${combo.name.toLowerCase()} — ${cards.map(label).join(' ')}.`;if(!this.players[index].hand.length){this.over=true;this.winner=index;this.players[index].wins=(this.players[index].wins??0)+1;this.players.forEach(p=>{p.lastPenalty=p.hand.length;p.score+=p.hand.length;});}else this.turn=(index+1)%this.players.length;}
+ pass(index){if(this.over||index!==this.turn)throw Error('Poczekaj na swoją turę.');if(!this.current)throw Error('Przejmujesz stół — zagraj dowolny poprawny układ.');this.observe(index,this.current.n,true);this.passes++;this.message=`${this.players[index].name} pasuje.`;if(this.passes>=this.players.length-1){this.capture={sequence:(this.capture?.sequence??0)+1,seat:this.leader,cards:[...this.current.cards]};this.current=null;this.passes=0;this.turn=this.leader;this.message=`${this.players[this.turn].name} przejmuje stół.`;}else this.turn=(index+1)%this.players.length;}
 }
 
 // Empirical opponent model: only public responses (plays/passes), no opponent hands.
@@ -80,85 +80,4 @@ export function chooseAdaptive({hand,current,seat,counts,observations=[]}){
  let best=options[0],score=utility(best);
  for(let i=1;i<options.length;i++){const v=utility(options[i]);if(v>score||(v===score&&compare(options[i],best)<0)){best=options[i];score=v;}}
  return best;
-}
-
-// Rank legal plays using only the acting hand and public observations.
-export function expertChoices(game, seat) {
- const hand = game.players[seat].hand;
- const opponents = game.players.flatMap((p,i) => i===seat ? [] : [p.hand.length]);
- const candidates = (game.current ? [game.current.n] : [5,3,2,1])
-   .flatMap(n => combinations(hand,n)).filter(c => !game.current || beats(c,game.current));
- const winning = candidates.find(c => c.n === hand.length);
- if (winning) return [winning];
- const known = new Set([...hand,...(game.history || []).flatMap(event => event.cards)]);
- const byRank = Array.from({length:16}, (_,r) => hand.filter(c=>rank(c)===r).length);
- const nextSeat = (seat+1)%game.players.length;
- // For a small hand, find the fewest legal leads needed to empty the remainder.
- // Anchor each partition on its lowest bit to avoid counting permutations.
- const bit = new Map(hand.map((card,i)=>[card,1<<i]));
- const maskOf = cards => cards.reduce((mask,x)=>mask|bit.get(x),0);
- const partitions = new Map([[0,0]]);
- const groupsByFirst = hand.map(()=>[]);
- if(hand.length<=12) {
-   for(const size of [5,3,2,1]) for(const combo of combinations(hand,size)) {
-     const mask=maskOf(combo.cards);
-     groupsByFirst[hand.indexOf(combo.cards[0])].push(mask);
-   }
- }
- function minLeads(mask) {
-   if(partitions.has(mask)) return partitions.get(mask);
-   const first=31-Math.clz32(mask & -mask);
-   let best=hand.length;
-   for(const group of groupsByFirst[first]) if((group & mask)===group) {
-     best=Math.min(best,1+minLeads(mask^group));
-     if(best===1) break;
-   }
-   partitions.set(mask,best);
-   return best;
- }
- function score(c) {
-   const rest = hand.filter(card=>!c.cards.includes(card));
-   const splits = new Set(rest.filter(x=>byRank[rank(x)]>1 && c.cards.some(y=>rank(y)===rank(x))).map(rank)).size;
-   const safeSingle = c.n===1 && Array.from({length:51-c.cards[0]},(_,i)=>c.cards[0]+1+i).every(x=>known.has(x));
-   const immediateRisk = opponents.includes(c.n) && !safeSingle;
-   const response = game.observations?.[nextSeat]?.[c.n];
-   const weakness = response ? (1+response.passes)/(2+response.passes+response.plays) : .5;
-   const plan = hand.length<=12 ? -minLeads(maskOf(rest))*13 : 0;
-   return plan + c.n*5 - splits*4 + weakness*3 - (immediateRisk?16:0)
-     + (opponents.some(n=>n<=2)?(c.cat*14+c.tie[0])*.65:-(c.cat*14+c.tie[0])*.20) + (safeSingle?5:0);
- }
- const shortlist = candidates.map(combo=>({combo,value:score(combo)}))
-   .sort((a,b)=>b.value-a.value || compare(a.combo,b.combo)).slice(0,6).map(item=>item.combo);
- // Sample unseen cards, including the four cards set aside. Each candidate
- // faces identical samples, and simulations never access a real rival hand.
- if(shortlist.length<2 || opponents.reduce((a,b)=>a+b,hand.length)>18) return shortlist;
- const unseen=Array.from({length:52},(_,i)=>i).filter(i=>!known.has(i));
- if(unseen.length!==opponents.reduce((a,b)=>a+b,4)) return shortlist;
- const costs=shortlist.map(()=>0);
- let seed=hand.reduce((v,c)=>Math.imul(v,31)+c,seat+1)>>>0;
- for(let sample=0;sample<8;sample++){
-   const pool=[...unseen];
-   for(let i=pool.length-1;i>0;i--){
-     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-     const j=Math.floor(seed/4294967296*(i+1));
-     [pool[i],pool[j]]=[pool[j],pool[i]];
-   }
-   const hands=game.players.map((p,i)=>i===seat?hand:pool.splice(0,p.hand.length));
-   for(const [index,first] of shortlist.entries()){
-     const remaining=hands.map(h=>[...h]);
-     let turn=seat, lead=seat, passes=0, table=null, move=first;
-     for(;;){
-       if(move){
-         remaining[turn]=remaining[turn].filter(c=>!move.cards.includes(c));
-         if(!remaining[turn].length) break;
-         table=move;lead=turn;passes=0;
-       }else passes++;
-       turn=(turn+1)%hands.length;
-       if(passes===hands.length-1){turn=lead;table=null;passes=0;}
-       move=choose(remaining[turn],table);
-     }
-     costs[index]+=remaining[seat].length;
-   }
- }
- return shortlist.map((combo,i)=>({combo,cost:costs[i]})).sort((a,b)=>a.cost-b.cost).map(item=>item.combo);
 }

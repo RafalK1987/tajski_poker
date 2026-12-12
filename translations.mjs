@@ -1,6 +1,4 @@
 export const messages = {
-"W trybie Ekspert online serwer może wysłać do OpenAI rękę bota i publiczny przebieg rozdania bez pseudonimów. Trening działa lokalnie.":["In online Expert mode the server may send the bot’s hand and public plays to OpenAI without nicknames. Practice runs locally.", "En modo Experto en línea, el servidor puede enviar a OpenAI la mano del bot y las jugadas públicas sin apodos. El entrenamiento es local.", "No modo Especialista online, o servidor pode enviar à OpenAI a mão do bot e as jogadas públicas sem apelidos. O treino é local.", "En mode Expert en ligne, le serveur peut envoyer à OpenAI la main du bot et les coups publics sans pseudos. L’entraînement est local.", "Im Online-Expertenmodus kann der Server die Bot-Hand und öffentliche Spielzüge ohne Spitznamen an OpenAI senden. Das Training läuft lokal.", "在线专家模式下，服务器可能将机器人的手牌和公开出牌记录发送给 OpenAI，不含昵称。练习模式在本地运行。", "ในโหมดผู้เชี่ยวชาญออนไลน์ เซิร์ฟเวอร์อาจส่งไพ่ในมือของบอตและประวัติการเล่นที่เปิดเผยให้ OpenAI โดยไม่ส่งชื่อเล่น โหมดฝึกทำงานบนอุปกรณ์"],
- "Ekspert":["Expert","Experto","Especialista","Expert","Experte","专家","ผู้เชี่ยวชาญ"],
  "Język": [
   "Language",
   "Idioma",
@@ -37,14 +35,14 @@ export const messages = {
   "泰式扑克 — Royal Lounge",
   "โป๊กเกอร์ไทย — Royal Lounge"
  ],
- "NOCNY BANGKOK · 3.5.0": [
-  "BANGKOK NIGHTS · 3.5.0",
-  "NOCHES DE BANGKOK · 3.5.0",
-  "NOITES DE BANGKOK · 3.5.0",
-  "NUITS DE BANGKOK · 3.5.0",
-  "BANGKOK BEI NACHT · 3.5.0",
-  "曼谷之夜 · 3.5.0",
-  "กรุงเทพฯ ยามค่ำคืน · 3.5.0"
+ "NOCNY BANGKOK · 3.4.0": [
+  "BANGKOK NIGHTS · 3.4.0",
+  "NOCHES DE BANGKOK · 3.4.0",
+  "NOITES DE BANGKOK · 3.4.0",
+  "NUITS DE BANGKOK · 3.4.0",
+  "BANGKOK BEI NACHT · 3.4.0",
+  "曼谷之夜 · 3.4.0",
+  "กรุงเทพฯ ยามค่ำคืน · 3.4.0"
  ],
  "Obejrzyj talię ↗": [
   "Explore the deck ↗",

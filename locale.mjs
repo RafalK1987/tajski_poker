@@ -1,4 +1,4 @@
-import {messages} from './translations.mjs?v=3.5.0';
+import {messages} from './translations.mjs?v=3.4.0';
 
 const languages = ['pl','en','es','pt','fr','de','zh-Hans','th'];
 function supported(tag) {
