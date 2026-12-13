@@ -349,7 +349,7 @@ body{background:#071624}
 try{skip ||= !!sessionStorage.getItem('skipOnce');sessionStorage.removeItem('skipOnce')}catch{}
 const el=document.querySelector('#splash');el.hidden=skip;
 document.querySelector('#skip').onclick=()=>el.hidden=true;
-setTimeout(()=>{if(!window.readyNight)el.hidden=true},5500);
+document.addEventListener('DOMContentLoaded',()=>{if(!window.readyNight){el.hidden=true;const app=document.getElementById('app');if(app)app.inert=false}},{once:true});
 })();
 </script>
 
